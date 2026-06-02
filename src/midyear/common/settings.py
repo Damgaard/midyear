@@ -7,5 +7,5 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
-    anthropic_api_key: SecretStr
+    anthropic_api_key: SecretStr | None = None
     log_level: str = "INFO"

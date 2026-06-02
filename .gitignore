@@ -18,6 +18,9 @@ wheels/
 .coverage
 test_prompt.txt
 
+# Generated output
+output/
+
 # Logs
 logs/
 
