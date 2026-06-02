@@ -1,0 +1,49 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments
+.venv
+
+# Secrets
+.env
+.env*
+
+# Temp files
+.coverage
+test_prompt.txt
+
+# Logs
+logs/
+
+# Generated from AI Config
+# ########################
+
+.compile.py
+.prompt.py
+.security.py
+ai_shared
+docs/shared_context
+security_log.txt
+prompt_output.md
+
+# Common ignores across projects
+.venv
+.env
+*.db
+*.egg-info
+dist/
+uv.lock
+.mypy_cache/
+
+# Frontend compiled/generated
+frontend/node_modules/
+frontend/dist/
+frontend/logs/
+
+# End generated
