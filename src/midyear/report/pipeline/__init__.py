@@ -1,53 +1,23 @@
-"""Four-stage data pipeline: Fetch → Clean → (LLM Inference) → Validate.
+"""Data ingestion pipelines — one per source, each with the same four stages.
 
-Stages
-------
-fetch   Pull raw data from external sources (mocked integrations).
-clean   Deterministic normalisation — strip noise columns, reorder fields.
-infer   LLM extraction / summarisation (not required for wealth history).
-validate LLM sanity-check against the family bio before the data reaches humans.
+Each pipeline lives in its own sub-package and exposes:
+  run_fetch()    Stage 1 — pull raw data from mocked integrations
+  run_clean()    Stage 2 — deterministic normalisation, noise removal
+                 Stage 3 — LLM inference (added per-pipeline when needed)
+  run_validate() Stage 4 — LLM sanity-check before data reaches humans
+
+Pipelines
+---------
+wealth_history  Annual snapshots from Google Sheets  →  WealthHistoryResult
+assets          Current holdings from asset register  →  AssetsResult
 """
 
-from pydantic import BaseModel
-
-from midyear.common.settings import Settings
-from midyear.report.pipeline.clean import CleanWealthRow, run_clean
-from midyear.report.pipeline.fetch import FetchResult, run_fetch
-from midyear.report.pipeline.validate import ValidationResult, run_validate
+from midyear.report.pipeline.assets import AssetsResult, run_assets_pipeline
+from midyear.report.pipeline.wealth_history import WealthHistoryResult, run_wealth_history_pipeline
 
 __all__ = [
-    "CleanWealthRow",
-    "FetchResult",
-    "PipelineResult",
-    "ValidationResult",
-    "run_pipeline",
+    "AssetsResult",
+    "WealthHistoryResult",
+    "run_assets_pipeline",
+    "run_wealth_history_pipeline",
 ]
-
-
-class PipelineResult(BaseModel):
-    """Result of a complete pipeline run.
-
-    Attributes:
-        rows: Cleaned annual wealth records ready for use.
-        validation: LLM sanity-check outcome.
-
-    """
-
-    rows: list[CleanWealthRow]
-    validation: ValidationResult
-
-
-def run_pipeline(settings: Settings) -> PipelineResult:
-    """Execute all pipeline stages and return the validated output.
-
-    Args:
-        settings: Application settings (API key required for validation).
-
-    Returns:
-        A ``PipelineResult`` with cleaned rows and the validation verdict.
-
-    """
-    fetched = run_fetch()
-    rows = run_clean(fetched.wealth_history)
-    validation = run_validate(rows, fetched.family_bio, settings)
-    return PipelineResult(rows=rows, validation=validation)

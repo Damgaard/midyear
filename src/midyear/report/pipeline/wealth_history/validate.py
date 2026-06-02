@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from midyear.common.settings import Settings
 from midyear.integrations.family_bio import FamilyBio
-from midyear.report.pipeline.clean import CleanWealthRow
+from midyear.report.pipeline.wealth_history.clean import CleanWealthRow
 
 _MODEL = "claude-haiku-4-5-20251001"
 

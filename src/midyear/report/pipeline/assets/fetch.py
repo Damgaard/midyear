@@ -2,31 +2,31 @@
 
 from pydantic import BaseModel
 
+from midyear.integrations.assets import AssetRegister, fetch_asset_register
 from midyear.integrations.family_bio import FamilyBio, fetch_family_bio
-from midyear.integrations.google_docs import WealthHistory, fetch_wealth_history
 
 
-class FetchResult(BaseModel):
+class AssetsFetchResult(BaseModel):
     """Raw data retrieved from all source integrations.
 
     Attributes:
-        wealth_history: Annual wealth snapshots from the Google Sheets ledger.
+        asset_register: Individual asset holdings from the asset register.
         family_bio: Structured client profile from the Notion bio page.
 
     """
 
-    wealth_history: WealthHistory
+    asset_register: AssetRegister
     family_bio: FamilyBio
 
 
-def run_fetch() -> FetchResult:
+def run_fetch() -> AssetsFetchResult:
     """Fetch raw data from all mocked integrations.
 
     Returns:
-        A ``FetchResult`` containing wealth history and the family bio.
+        An ``AssetsFetchResult`` containing the asset register and family bio.
 
     """
-    return FetchResult(
-        wealth_history=fetch_wealth_history(),
+    return AssetsFetchResult(
+        asset_register=fetch_asset_register(),
         family_bio=fetch_family_bio(),
     )
