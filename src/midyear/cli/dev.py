@@ -2,6 +2,7 @@
 
 import json
 import random as _random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -11,13 +12,37 @@ from midyear.report.generator import generate_report_from_dict
 
 _SKIP_KEYS = frozenset({"slideCount"})
 
+# Matches financial numbers in strings: $184.2M, $9M, $4 — or standalone percentages: 4.1%, 46%
+# Deliberately excludes bare integers (years, ranks) to avoid mangling "2026", "Q3 2026", "01".
+_FINANCIAL_RE = re.compile(r"(\$)(\d+(?:\.\d+)?)([MB]?)|(\d+(?:\.\d+)?)(%)")
+
 
 def _jitter(value: float) -> float:
     return value * _random.uniform(0.9, 1.1)
 
 
+def _jitter_str(text: str) -> str:
+    """Apply ±10% jitter to financial numbers ($X.YM, X.Y%) embedded in a string."""
+
+    def _replace(m: re.Match[str]) -> str:
+        if m.group(1):  # dollar amount: $X[MB]
+            prefix, num_str, suffix = m.group(1), m.group(2), m.group(3)
+        else:  # percentage: X%
+            prefix, num_str, suffix = "", m.group(4), m.group(5)
+        val = float(num_str)
+        jittered = _jitter(val)
+        if "." in num_str:
+            decimals = len(num_str.split(".")[1])
+            formatted = f"{jittered:.{decimals}f}"
+        else:
+            formatted = str(round(jittered))
+        return f"{prefix}{formatted}{suffix}"
+
+    return _FINANCIAL_RE.sub(_replace, text)
+
+
 def _randomize(obj: Any, key: str | None = None) -> Any:
-    """Recursively walk obj and apply ±10% jitter to every int/float."""
+    """Recursively walk obj and apply ±10% jitter to every numeric value."""
     if key in _SKIP_KEYS:
         return obj
     if isinstance(obj, dict):
@@ -30,6 +55,8 @@ def _randomize(obj: Any, key: str | None = None) -> Any:
         return round(_jitter(obj))
     if isinstance(obj, float):
         return round(_jitter(obj), 2)
+    if isinstance(obj, str):
+        return _jitter_str(obj)
     return obj
 
 
