@@ -15,6 +15,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "mypy>=1.0.0",
+    "playwright>=1.60.0",
     "pytest-asyncio>=0.23.0",
     "pytest>=8.0.0",
     "ruff>=0.8.0",
@@ -22,6 +23,7 @@ dev = [
 
 [project.scripts]
 midyear = "midyear.cli.main:cli"
+dev = "midyear.cli.dev:dev"
 
 [build-system]
 requires = ["hatchling"]

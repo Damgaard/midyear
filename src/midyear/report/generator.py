@@ -3,6 +3,7 @@
 import html
 import json
 from pathlib import Path
+from typing import Any
 
 from midyear.report.models import AllocationClass, DeckData, GrowthPoint
 
@@ -545,6 +546,19 @@ def build_html(data: DeckData) -> str:
 """
 
 
+def generate_report_from_dict(data_dict: dict[str, Any], output_path: Path) -> None:
+    """Validate a data dict and write the generated HTML deck.
+
+    Args:
+        data_dict: Deck data as a plain dict (will be validated with Pydantic).
+        output_path: Path where the output HTML file will be written.
+
+    """
+    data = DeckData.model_validate(data_dict)
+    html_content = build_html(data)
+    output_path.write_text(html_content, encoding="utf-8")
+
+
 def generate_report(data_path: Path, output_path: Path) -> None:
     """Load deck-data.json and write the generated HTML deck.
 
@@ -554,6 +568,4 @@ def generate_report(data_path: Path, output_path: Path) -> None:
 
     """
     raw = json.loads(data_path.read_text(encoding="utf-8"))
-    data = DeckData.model_validate(raw)
-    html_content = build_html(data)
-    output_path.write_text(html_content, encoding="utf-8")
+    generate_report_from_dict(raw, output_path)
