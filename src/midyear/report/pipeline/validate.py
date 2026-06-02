@@ -50,22 +50,33 @@ def _build_wealth_summary(rows: list[CleanWealthRow]) -> str:
     return "\n".join(lines)
 
 
+_MOCK_RESULT = ValidationResult(passed=True, explanation="Mock validation: data accepted (MOCK_LLM=true).")
+
+
 def run_validate(rows: list[CleanWealthRow], bio: FamilyBio, settings: Settings) -> ValidationResult:
     """Run the LLM sanity check against the family bio.
+
+    When ``settings.mock_llm`` is ``True``, skips the API call and returns a
+    canned passing result — useful for local development and testing.
 
     Args:
         rows: Cleaned annual wealth records from the clean stage.
         bio: Family profile used as the reference context.
-        settings: Application settings; ``anthropic_api_key`` must be set.
+        settings: Application settings; ``anthropic_api_key`` must be set when
+            ``mock_llm`` is ``False``.
 
     Returns:
         A ``ValidationResult`` with ``passed`` and a short explanation.
 
     Raises:
-        ValueError: If ``anthropic_api_key`` is not configured.
+        ValueError: If ``mock_llm`` is ``False`` and ``anthropic_api_key`` is not configured.
         ValueError: If the model returns an unparseable response.
 
     """
+    if settings.mock_llm:
+        logger.debug("MOCK_LLM enabled — skipping validation API call")
+        return _MOCK_RESULT
+
     if settings.anthropic_api_key is None:
         raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
 
