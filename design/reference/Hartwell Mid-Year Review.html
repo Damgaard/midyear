@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hartwell Family Office — Mid-Year Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  deck-stage:not(:defined) { visibility: hidden; }
+  html, body { margin: 0; padding: 0; background: #15202f; }
+
+  :root {
+    --bg: #f6f2ea;
+    --ink: #20242b;
+    --navy: #2c3e63;
+    --navy-soft: #47598a;
+    --gold: #b08d57;
+    --muted: #6f6f68;
+    --rule: rgba(32, 36, 43, 0.18);
+
+    --type-eyebrow: 26px;
+    --type-title: 80px;
+    --type-subtitle: 44px;
+    --type-body: 34px;
+    --type-small: 27px;
+    --type-micro: 24px;
+
+    --pad-x: 130px;
+    --pad-top: 104px;
+    --pad-bottom: 90px;
+    --gap-title: 22px;
+  }
+
+  /* ---------- Base slide frame ---------- */
+  .slide {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Public Sans', sans-serif;
+    font-weight: 400;
+    padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+    display: flex;
+    flex-direction: column;
+  }
+  .slide * { box-sizing: border-box; }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: var(--type-eyebrow);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin: 0;
+  }
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: var(--type-title);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    margin: var(--gap-title) 0 0;
+    max-width: 1500px;
+    text-wrap: pretty;
+  }
+  .lead { font-size: var(--type-body); color: var(--muted); line-height: 1.5; max-width: 1180px; }
+  .rule-gold { height: 2px; width: 90px; background: var(--gold); border: 0; }
+  strong.nv { color: var(--navy); font-weight: 600; }
+
+  /* page number + running foot, shared */
+  .foot {
+    position: absolute; bottom: 46px; left: var(--pad-x); right: var(--pad-x);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: var(--type-micro);
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+  }
+  .slide { position: relative; }
+
+  /* ---------- Cover ---------- */
+  .cover { align-items: center; justify-content: center; text-align: center; padding: 0 200px; }
+  .cover .topbar, .cover .botbar {
+    position: absolute; left: var(--pad-x); right: var(--pad-x);
+    display: flex; justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace; font-size: var(--type-micro);
+    letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted);
+  }
+  .cover .topbar { top: 60px; }
+  .cover .botbar { bottom: 56px; }
+  .cover h1 {
+    font-family: 'Cormorant Garamond', serif; font-weight: 500;
+    font-size: 152px; line-height: 0.96; margin: 34px 0 0; letter-spacing: -0.015em;
+  }
+  .cover .sub {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 46px; color: var(--muted); margin-top: 40px; font-weight: 400;
+    max-width: 1000px;
+  }
+
+  /* ---------- Stat row (At a Glance) ---------- */
+  .statrow { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 90px; }
+  .statrow .cell { padding: 0 54px; border-left: 1px solid var(--rule); }
+  .statrow .cell:first-child { padding-left: 0; border-left: 0; }
+  .statrow .lbl { font-family: 'IBM Plex Mono', monospace; font-size: var(--type-micro); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .statrow .big { font-family: 'Cormorant Garamond', serif; font-size: 100px; line-height: 1; margin-top: 22px; font-weight: 500; }
+  .statrow .big.sm { font-size: 64px; }
+  .statrow .note { font-size: var(--type-small); color: var(--muted); margin-top: 16px; line-height: 1.4; }
+
+  /* ---------- Hero number ---------- */
+  .hero { justify-content: center; }
+  .hero .num { font-family: 'Cormorant Garamond', serif; font-size: 320px; line-height: 0.88; font-weight: 500; letter-spacing: -0.02em; margin: 24px 0 0; }
+  .hero .num small { font-size: 0.45em; color: var(--navy); }
+
+  /* ---------- Two-column body ---------- */
+  .body-2 { display: flex; gap: 90px; flex: 1; align-items: center; margin-top: 44px; }
+
+  /* ---------- Legend ---------- */
+  .legend { display: flex; flex-direction: column; gap: 22px; }
+  .legend .row { display: flex; align-items: center; gap: 24px; }
+  .legend .sw { width: 22px; height: 22px; border-radius: 4px; flex: none; }
+  .legend .nm { font-size: 30px; flex: 1; }
+  .legend .pct { font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 500; }
+
+  /* ---------- Target bars ---------- */
+  .bars { display: flex; flex-direction: column; gap: 26px; flex: 1; justify-content: center; margin-top: 30px; }
+  .bars .brow { display: grid; grid-template-columns: 360px 1fr 92px 84px; align-items: center; gap: 36px; }
+  .bars .bname { font-size: var(--type-small); }
+  .bars .track { position: relative; height: 22px; background: rgba(44,62,99,0.10); border-radius: 4px; }
+  .bars .fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--navy); border-radius: 4px; }
+  .bars .tick { position: absolute; top: -7px; bottom: -7px; width: 2px; background: var(--gold); }
+  .bars .bval { font-family: 'IBM Plex Mono', monospace; font-size: 28px; text-align: right; }
+  .bars .bdelta { font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); text-align: right; }
+  .barskey { display: flex; gap: 44px; margin-top: 6px; font-family: 'IBM Plex Mono', monospace; font-size: var(--type-micro); color: var(--muted); letter-spacing: 0.04em; }
+  .barskey .k { display: flex; align-items: center; gap: 12px; }
+  .barskey .kbar { width: 26px; height: 12px; background: var(--navy); border-radius: 3px; }
+  .barskey .ktick { width: 2px; height: 18px; background: var(--gold); }
+
+  /* ---------- Liquidity ---------- */
+  .liqbar { display: flex; height: 120px; border-radius: 8px; overflow: hidden; margin-top: 56px; }
+  .liqbar .seg { display: flex; flex-direction: column; justify-content: center; padding: 0 36px; color: #fff; }
+  .liqbar .seg .p { font-family: 'Cormorant Garamond', serif; font-size: 58px; line-height: 1; font-weight: 500; }
+  .liqbar .seg .t { font-family: 'IBM Plex Mono', monospace; font-size: 24px; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 8px; opacity: 0.9; }
+  .liqcols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; margin-top: 56px; }
+  .liqcols .c { }
+  .liqcols .ch { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 500; }
+  .liqcols .cd { font-size: var(--type-small); color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .liqcols .ct { font-family: 'IBM Plex Mono', monospace; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-top: 16px; }
+
+  /* ---------- Performance ---------- */
+  .perf { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 56px; }
+  .perf .pcell { padding: 0 70px; border-left: 1px solid var(--rule); }
+  .perf .pcell:first-child { padding-left: 0; border-left: 0; }
+  .perf .plbl { font-family: 'IBM Plex Mono', monospace; font-size: var(--type-micro); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .perf .pnum { font-family: 'Cormorant Garamond', serif; font-size: 168px; line-height: 0.95; font-weight: 500; margin-top: 14px; }
+  .perf .pnum.plan { color: var(--muted); }
+  .perf .pnum.act { color: var(--navy); }
+  .perf .pnote { font-size: var(--type-small); color: var(--muted); margin-top: 14px; line-height: 1.45; }
+  .objective { margin-top: 64px; padding-top: 34px; border-top: 1px solid var(--rule); font-size: var(--type-body); color: var(--ink); max-width: 1300px; line-height: 1.5; }
+
+  /* ---------- Risks ---------- */
+  .risks { display: flex; flex-direction: column; flex: 1; justify-content: center; margin-top: 24px; }
+  .risk { display: grid; grid-template-columns: 92px 1fr 230px; align-items: baseline; gap: 40px; padding: 30px 0; border-top: 1px solid var(--rule); }
+  .risk:last-child { border-bottom: 1px solid var(--rule); }
+  .risk .rn { font-family: 'Cormorant Garamond', serif; font-size: 56px; color: var(--gold); line-height: 1; font-weight: 500; }
+  .risk .rname { font-family: 'Cormorant Garamond', serif; font-size: 46px; font-weight: 500; line-height: 1.05; }
+  .risk .rdesc { font-size: var(--type-small); color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  .risk .rlevel { font-family: 'IBM Plex Mono', monospace; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; text-align: right; color: var(--navy); }
+  .risk .rlevel .dots { display: inline-flex; gap: 6px; margin-left: 14px; vertical-align: middle; }
+  .risk .rlevel .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--navy); opacity: 0.22; }
+  .risk .rlevel .dot.on { opacity: 1; }
+
+  /* ---------- 3-up cards (Worth Knowing) ---------- */
+  .threeup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; flex: 1; align-items: stretch; margin-top: 56px; }
+  .threeup .c { display: flex; flex-direction: column; border-top: 2px solid var(--navy); padding-top: 32px; }
+  .threeup .cn { font-family: 'IBM Plex Mono', monospace; font-size: 24px; letter-spacing: 0.14em; color: var(--gold); }
+  .threeup .ch { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 500; line-height: 1.06; margin-top: 22px; }
+  .threeup .cd { font-size: var(--type-small); color: var(--muted); margin-top: 20px; line-height: 1.5; }
+
+  /* ---------- Decisions ---------- */
+  .decisions { display: flex; flex-direction: column; flex: 1; justify-content: center; margin-top: 20px; }
+  .decision { display: grid; grid-template-columns: 230px 1fr; align-items: baseline; gap: 56px; padding: 36px 0; border-top: 1px solid var(--rule); }
+  .decision:last-child { border-bottom: 1px solid var(--rule); }
+  .decision .when { font-family: 'IBM Plex Mono', monospace; font-size: 26px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+  .decision .what { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 500; line-height: 1.08; }
+  .decision .sub { font-size: var(--type-small); color: var(--muted); margin-top: 10px; line-height: 1.4; }
+
+  /* ---------- Closing (navy) ---------- */
+  .closing { background: var(--navy); color: #f3efe6; align-items: flex-start; justify-content: center; }
+  .closing .eyebrow { color: #d8c39a; }
+  .closing h2 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 104px; line-height: 1.04; letter-spacing: -0.01em; margin: 22px 0 0; max-width: 1400px; text-wrap: pretty; }
+  .closing .line { font-size: var(--type-body); color: #cdd2df; margin-top: 40px; max-width: 1100px; line-height: 1.5; }
+  .closing .contact { position: absolute; bottom: 46px; left: var(--pad-x); right: var(--pad-x); display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: var(--type-micro); letter-spacing: 0.18em; text-transform: uppercase; color: #aab2c6; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 26px; }
+
+  /* chart helpers */
+  .donut-wrap { position: relative; width: 480px; height: 480px; flex: none; }
+  .donut { width: 480px; height: 480px; border-radius: 50%;
+    background: conic-gradient(
+      #2c3e63 0deg 122.4deg, #47598a 122.4deg 187.2deg, #6c7fa6 187.2deg 244.8deg,
+      #9aa8c4 244.8deg 295.2deg, #c4ccda 295.2deg 324deg, #b08d57 324deg 345.6deg,
+      #d8c39a 345.6deg 360deg); }
+  .donut-hole { position: absolute; inset: 130px; border-radius: 50%; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .donut-hole .dh-num { font-family: 'Cormorant Garamond', serif; font-size: 84px; line-height: 1; color: var(--navy); font-weight: 500; }
+  .donut-hole .dh-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 24px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-top: 8px; }
+
+  /* ---------- entrance ----------
+     Content is statically visible by design. We deliberately avoid
+     per-element opacity animations: deck-stage provides the slide
+     transition, and any paused/throttled timeline (print, PDF export,
+     reduced motion, background tab) must never leave a slide blank.
+     The `.anim` classes remain in the markup but carry no hiding styles. */
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- 1 · COVER -->
+  <section data-label="Cover" class="slide cover">
+    <div class="topbar"><span>Hartwell Family Office</span><span>Private &amp; Confidential</span></div>
+    <p class="eyebrow anim">Mid-Year Review · June 2026</p>
+    <h1 class="anim d1">Hartwell<br/>Family Office</h1>
+    <p class="sub anim d2">A clear summary of where the family stands — prepared for the family.</p>
+    <div class="botbar"><span>Office of the Family</span><span>01 / 12</span></div>
+  </section>
+
+  <!-- 2 · AT A GLANCE -->
+  <section data-label="At a Glance" class="slide">
+    <p class="eyebrow anim">At a Glance</p>
+    <h2 class="title anim d1">Where the family stands today</h2>
+    <div class="statrow">
+      <div class="cell anim d1"><div class="lbl">Total Wealth</div><div class="big">$184.2M</div><div class="note">+4.1% so far this year</div></div>
+      <div class="cell anim d2"><div class="lbl">Trajectory</div><div class="big">On track</div><div class="note">Slightly ahead of plan</div></div>
+      <div class="cell anim d2"><div class="lbl">Readily Liquid</div><div class="big">46%</div><div class="note">Available within days</div></div>
+      <div class="cell anim d3"><div class="lbl">Top Watch Item</div><div class="big sm">Concentration</div><div class="note">Legacy stake ≈ 19% of wealth</div></div>
+    </div>
+    <div class="foot"><span>Hartwell Family Office</span><span>02 / 12</span></div>
+  </section>
+
+  <!-- 3 · TOTAL FAMILY WEALTH -->
+  <section data-label="Total Family Wealth" class="slide hero">
+    <p class="eyebrow anim">Total Family Wealth</p>
+    <p class="num anim d1">$184.2<small>M</small></p>
+    <hr class="rule-gold anim d2" style="margin: 44px 0 36px;" />
+    <p class="lead anim d2" style="margin: 0;">Up <strong class="nv">4.1%</strong> so far this year and roughly <strong class="nv">7.5%</strong> a year over the past five — comfortably ahead of inflation, after spending and tax.</p>
+    <div class="foot"><span>Hartwell Family Office</span><span>03 / 12</span></div>
+  </section>
+
+  <!-- 4 · GROWTH OVER TIME -->
+  <section data-label="Growth Over Time" class="slide">
+    <p class="eyebrow anim">Growth Over Time</p>
+    <h2 class="title anim d1">Steady growth across five years</h2>
+    <div class="anim d2" style="flex: 1; display: flex; align-items: center; margin-top: 20px;">
+      <svg viewBox="0 0 1100 400" style="width: 100%; height: auto;" preserveAspectRatio="xMidYMid meet" font-family="'IBM Plex Mono', monospace">
+        <line x1="0" y1="300" x2="1100" y2="300" stroke="rgba(32,36,43,0.18)" stroke-width="1.5" />
+        <path d="M0,244.9 L220,272.5 L440,205.2 L660,150.1 L880,113.4 L1100,73.6 L1100,300 L0,300 Z" fill="rgba(44,62,99,0.10)" />
+        <path d="M0,244.9 L220,272.5 L440,205.2 L660,150.1 L880,113.4 L1100,73.6" fill="none" stroke="#2c3e63" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+        <g fill="#2c3e63">
+          <circle cx="0" cy="244.9" r="6" /><circle cx="220" cy="272.5" r="6" /><circle cx="440" cy="205.2" r="6" />
+          <circle cx="660" cy="150.1" r="6" /><circle cx="880" cy="113.4" r="6" /><circle cx="1100" cy="73.6" r="9" />
+        </g>
+        <g fill="#20242b" font-size="24" font-weight="500">
+          <text x="0" y="222" text-anchor="start">$128M</text>
+          <text x="220" y="250" text-anchor="middle">$119M</text>
+          <text x="440" y="183" text-anchor="middle">$141M</text>
+          <text x="660" y="128" text-anchor="middle">$159M</text>
+          <text x="880" y="91" text-anchor="middle">$171M</text>
+          <text x="1100" y="51" text-anchor="end" fill="#2c3e63">$184M</text>
+        </g>
+        <g fill="#6f6f68" font-size="26" letter-spacing="1">
+          <text x="0" y="344" text-anchor="start">2021</text>
+          <text x="220" y="344" text-anchor="middle">2022</text>
+          <text x="440" y="344" text-anchor="middle">2023</text>
+          <text x="660" y="344" text-anchor="middle">2024</text>
+          <text x="880" y="344" text-anchor="middle">2025</text>
+          <text x="1100" y="344" text-anchor="end" fill="#2c3e63">H1 ’26</text>
+        </g>
+      </svg>
+    </div>
+    <p class="lead anim d3" style="margin-top: 4px;">The 2022 dip reflected a broad market decline; the portfolio has more than recovered since.</p>
+    <div class="foot"><span>Hartwell Family Office</span><span>04 / 12</span></div>
+  </section>
+
+  <!-- 5 · HOW THE WEALTH IS INVESTED -->
+  <section data-label="How the Wealth Is Invested" class="slide">
+    <p class="eyebrow anim">How the Wealth Is Invested</p>
+    <h2 class="title anim d1">A diversified, multi-asset portfolio</h2>
+    <div class="body-2">
+      <div class="donut-wrap anim d2">
+        <div class="donut"></div>
+        <div class="donut-hole"><div class="dh-num">7</div><div class="dh-lbl">Asset Classes</div></div>
+      </div>
+      <div class="legend anim d2" style="flex: 1;">
+        <div class="row"><span class="sw" style="background:#2c3e63;"></span><span class="nm">Public Equities</span><span class="pct">34%</span></div>
+        <div class="row"><span class="sw" style="background:#47598a;"></span><span class="nm">Private Equity &amp; Venture</span><span class="pct">18%</span></div>
+        <div class="row"><span class="sw" style="background:#6c7fa6;"></span><span class="nm">Real Estate</span><span class="pct">16%</span></div>
+        <div class="row"><span class="sw" style="background:#9aa8c4;"></span><span class="nm">Fixed Income &amp; Credit</span><span class="pct">14%</span></div>
+        <div class="row"><span class="sw" style="background:#c4ccda;"></span><span class="nm">Cash &amp; Equivalents</span><span class="pct">8%</span></div>
+        <div class="row"><span class="sw" style="background:#b08d57;"></span><span class="nm">Hedge / Absolute Return</span><span class="pct">6%</span></div>
+        <div class="row"><span class="sw" style="background:#d8c39a;"></span><span class="nm">Other</span><span class="pct">4%</span></div>
+      </div>
+    </div>
+    <div class="foot"><span>Hartwell Family Office</span><span>05 / 12</span></div>
+  </section>
+
+  <!-- 6 · ALLOCATION VS TARGETS -->
+  <section data-label="Allocation vs. Targets" class="slide">
+    <p class="eyebrow anim">Allocation vs. Long-Term Targets</p>
+    <h2 class="title anim d1">Close to plan, with room to rebalance</h2>
+    <div class="barskey anim d1">
+      <span class="k"><span class="kbar"></span>Current</span>
+      <span class="k"><span class="ktick"></span>Long-term target</span>
+    </div>
+    <div class="bars anim d2">
+      <div class="brow"><span class="bname">Public Equities</span><span class="track"><span class="fill" style="width:85%;"></span><span class="tick" style="left:80%;"></span></span><span class="bval">34%</span><span class="bdelta">+2</span></div>
+      <div class="brow"><span class="bname">Private Equity &amp; Venture</span><span class="track"><span class="fill" style="width:45%;"></span><span class="tick" style="left:50%;"></span></span><span class="bval">18%</span><span class="bdelta">−2</span></div>
+      <div class="brow"><span class="bname">Real Estate</span><span class="track"><span class="fill" style="width:40%;"></span><span class="tick" style="left:37.5%;"></span></span><span class="bval">16%</span><span class="bdelta">+1</span></div>
+      <div class="brow"><span class="bname">Fixed Income &amp; Credit</span><span class="track"><span class="fill" style="width:35%;"></span><span class="tick" style="left:45%;"></span></span><span class="bval">14%</span><span class="bdelta">−4</span></div>
+      <div class="brow"><span class="bname">Cash &amp; Equivalents</span><span class="track"><span class="fill" style="width:20%;"></span><span class="tick" style="left:12.5%;"></span></span><span class="bval">8%</span><span class="bdelta">+3</span></div>
+      <div class="brow"><span class="bname">Hedge / Absolute Return</span><span class="track"><span class="fill" style="width:15%;"></span><span class="tick" style="left:17.5%;"></span></span><span class="bval">6%</span><span class="bdelta">−1</span></div>
+      <div class="brow"><span class="bname">Other</span><span class="track"><span class="fill" style="width:10%;"></span><span class="tick" style="left:7.5%;"></span></span><span class="bval">4%</span><span class="bdelta">+1</span></div>
+    </div>
+    <div class="foot"><span>Hartwell Family Office</span><span>06 / 12</span></div>
+  </section>
+
+  <!-- 7 · LIQUIDITY -->
+  <section data-label="Liquidity & Access" class="slide">
+    <p class="eyebrow anim">Liquidity &amp; Access</p>
+    <h2 class="title anim d1">Nearly half is available within days</h2>
+    <div class="liqbar anim d2">
+      <div class="seg" style="width:46%; background:#2c3e63;"><span class="p">46%</span><span class="t">Liquid</span></div>
+      <div class="seg" style="width:14%; background:#6c7fa6;"><span class="p">14%</span><span class="t">Semi-liquid</span></div>
+      <div class="seg" style="width:40%; background:#b08d57;"><span class="p">40%</span><span class="t">Illiquid</span></div>
+    </div>
+    <div class="liqcols">
+      <div class="c anim d2"><div class="ch">Liquid</div><div class="cd">Cash and public-market holdings that can be drawn on quickly for spending or opportunities.</div><div class="ct">Within days</div></div>
+      <div class="c anim d3"><div class="ch">Semi-liquid</div><div class="cd">Hedge and credit positions accessible through periodic redemption windows.</div><div class="ct">Quarterly · annually</div></div>
+      <div class="c anim d3"><div class="ch">Illiquid</div><div class="cd">Private equity, real estate and direct holdings held for long-term growth.</div><div class="ct">Multi-year horizon</div></div>
+    </div>
+    <div class="foot"><span>Hartwell Family Office</span><span>07 / 12</span></div>
+  </section>
+
+  <!-- 8 · PERFORMANCE VS EXPECTATIONS -->
+  <section data-label="Performance vs. Expectations" class="slide">
+    <p class="eyebrow anim">Performance vs. Expectations</p>
+    <h2 class="title anim d1">Tracking slightly ahead of plan</h2>
+    <div class="perf anim d2">
+      <div class="pcell"><div class="plbl">Planned pace, year to date</div><div class="pnum plan">+3.5%</div><div class="pnote">The pace we expected to grow by mid-year.</div></div>
+      <div class="pcell"><div class="plbl">Actual, year to date</div><div class="pnum act">+4.1%</div><div class="pnote">Net of fees, spending and tax.</div></div>
+    </div>
+    <p class="objective anim d3">Our long-term objective is to <strong class="nv">grow about 5% a year above inflation</strong>, after the family's spending — roughly 1.8% of assets this year — and tax. We remain on that path.</p>
+    <div class="foot"><span>Hartwell Family Office</span><span>08 / 12</span></div>
+  </section>
+
+  <!-- 9 · BIGGEST RISKS -->
+  <section data-label="The Biggest Risks" class="slide">
+    <p class="eyebrow anim">The Biggest Risks</p>
+    <h2 class="title anim d1">Four things we are watching</h2>
+    <div class="risks anim d2">
+      <div class="risk">
+        <span class="rn">01</span>
+        <span><span class="rname">Concentration</span><div class="rdesc">The legacy operating-company stake is still about 19% of total wealth.</div></span>
+        <span class="rlevel">Elevated<span class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></span></span>
+      </div>
+      <div class="risk">
+        <span class="rn">02</span>
+        <span><span class="rname">Liquidity timing</span><div class="rdesc">About $9M of private-market capital calls fall due across 2026–27.</div></span>
+        <span class="rlevel">Moderate<span class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></span></span>
+      </div>
+      <div class="risk">
+        <span class="rn">03</span>
+        <span><span class="rname">Market &amp; rate sensitivity</span><div class="rdesc">Public markets and real estate carry the usual risk of a drawdown.</div></span>
+        <span class="rlevel">Moderate<span class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></span></span>
+      </div>
+      <div class="risk">
+        <span class="rn">04</span>
+        <span><span class="rname">Generational readiness</span><div class="rdesc">Governance and onboarding of the next generation is underway.</div></span>
+        <span class="rlevel">Building<span class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></span></span>
+      </div>
+    </div>
+    <div class="foot"><span>Hartwell Family Office</span><span>09 / 12</span></div>
+  </section>
+
+  <!-- 10 · WORTH KNOWING -->
+  <section data-label="Worth Knowing This Period" class="slide">
+    <p class="eyebrow anim">Worth Knowing This Period</p>
+    <h2 class="title anim d1">Three updates since the last review</h2>
+    <div class="threeup">
+      <div class="c anim d2"><div class="cn">01</div><div class="ch">Concentration reduced</div><div class="cd">A partial sale of the legacy stake brought it down from 23% to 19% of total wealth.</div></div>
+      <div class="c anim d2"><div class="cn">02</div><div class="ch">New private-credit sleeve</div><div class="cd">A diversified, five-year commitment was added to strengthen steady income.</div></div>
+      <div class="c anim d3"><div class="cn">03</div><div class="ch">Estate documents refreshed</div><div class="cd">Trustees were confirmed and key documents were updated this spring.</div></div>
+    </div>
+    <div class="foot"><span>Hartwell Family Office</span><span>10 / 12</span></div>
+  </section>
+
+  <!-- 11 · DECISIONS AHEAD -->
+  <section data-label="Decisions Ahead" class="slide">
+    <p class="eyebrow anim">Decisions Ahead</p>
+    <h2 class="title anim d1">What needs a decision this year</h2>
+    <div class="decisions anim d2">
+      <div class="decision">
+        <span class="when">Q3 2026</span>
+        <span><span class="what">Reinvest maturing bonds</span><div class="sub">Roughly $6M of fixed income matures and needs a new home.</div></span>
+      </div>
+      <div class="decision">
+        <span class="when">Q4 2026</span>
+        <span><span class="what">Approve the next private-markets commitment</span><div class="sub">A ~$4M allocation to continue building long-term growth.</div></span>
+      </div>
+      <div class="decision">
+        <span class="when">2026–27</span>
+        <span><span class="what">Begin the next-generation program</span><div class="sub">A structured introduction to the family's wealth and how it is stewarded.</div></span>
+      </div>
+    </div>
+    <div class="foot"><span>Hartwell Family Office</span><span>11 / 12</span></div>
+  </section>
+
+  <!-- 12 · STEWARDSHIP (closing) -->
+  <section data-label="Stewardship" class="slide closing">
+    <p class="eyebrow anim">Stewardship</p>
+    <h2 class="anim d1">Here to steward what the<br/>family has built.</h2>
+    <p class="line anim d2">This review is meant to give a clear, honest picture — not every detail. Questions about anything here are always welcome.</p>
+    <div class="contact"><span>Office of the Family · review@hartwellfamily.example</span><span>Private &amp; Confidential · 12 / 12</span></div>
+  </section>
+
+</deck-stage>
+<script src="deck-stage.js"></script>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" rx="14" fill="#2c3e63"/>
+    <text x="50" y="54" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-size="48" fill="#d8c39a">H</text>
+  </svg>
+</template>
+</body>
+</html>
