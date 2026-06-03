@@ -21,6 +21,9 @@ def cli(ctx: click.Context) -> None:
     ctx.obj["settings"] = settings
 
 
+_MOCK_DATA_PATH = Path(__file__).parent.parent / "integrations/mock_data/deck-data.json"
+
+
 @cli.command()
 @click.option("--data", "data_path", default="design/deck-data.json", show_default=True, help="Path to deck-data.json.")
 @click.option(
@@ -30,7 +33,13 @@ def cli(ctx: click.Context) -> None:
     show_default=True,
     help="Path for the generated HTML file.",
 )
-@click.option("--mock", "use_mock", is_flag=True, default=False, help="Skip pipelines and use deck-data.json as-is.")
+@click.option(
+    "--mock",
+    "use_mock",
+    is_flag=True,
+    default=False,
+    help="Skip pipelines and render mock_data/deck-data.json as-is.",
+)
 @click.pass_context
 def generate(ctx: click.Context, data_path: str, output_path: str, use_mock: bool) -> None:
     """Generate the HTML deck, pulling live data from all pipelines."""
@@ -38,8 +47,8 @@ def generate(ctx: click.Context, data_path: str, output_path: str, use_mock: boo
     dst.parent.mkdir(parents=True, exist_ok=True)
 
     if use_mock:
-        generate_report(Path(data_path), dst)
-        click.echo(f"Report written to {dst} (mock data)")
+        generate_report(_MOCK_DATA_PATH, dst)
+        click.echo(f"Report written to {dst} (mock data from {_MOCK_DATA_PATH})")
         return
 
     settings: Settings = ctx.obj["settings"]
