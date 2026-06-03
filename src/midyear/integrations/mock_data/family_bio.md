@@ -9,7 +9,7 @@
 Hartwell
 
 ## Wealth 2025
-180 Billion
+180 Million
 
 ## Origin
 United States

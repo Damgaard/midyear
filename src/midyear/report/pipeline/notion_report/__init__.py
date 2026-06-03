@@ -63,6 +63,10 @@ def run_notion_report_pipeline(settings: Settings) -> NotionReportResult:
     sections = run_clean(fetched.report)
     points = run_infer(sections, settings)
     validation = run_validate(points, settings)
+    if not validation.passed:
+        validation = run_validate(points, settings)
+        if not validation.passed:
+            raise ValueError(f"Notion copy validation failed after retry: {validation.explanation}")
     return NotionReportResult(
         watching=points.watching,
         updates=points.updates,

@@ -45,4 +45,8 @@ def run_assets_pipeline(settings: Settings) -> AssetsResult:
     fetched = run_fetch()
     assets = run_clean(fetched.asset_register)
     validation = run_validate(assets, fetched.family_bio, settings)
+    if not validation.passed:
+        validation = run_validate(assets, fetched.family_bio, settings)
+        if not validation.passed:
+            raise ValueError(f"Assets validation failed after retry: {validation.explanation}")
     return AssetsResult(assets=assets, validation=validation)

@@ -45,4 +45,8 @@ def run_wealth_history_pipeline(settings: Settings) -> WealthHistoryResult:
     fetched = run_fetch()
     rows = run_clean(fetched.wealth_history)
     validation = run_validate(rows, fetched.family_bio, settings)
+    if not validation.passed:
+        validation = run_validate(rows, fetched.family_bio, settings)
+        if not validation.passed:
+            raise ValueError(f"Wealth history validation failed after retry: {validation.explanation}")
     return WealthHistoryResult(rows=rows, validation=validation)
