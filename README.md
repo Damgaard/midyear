@@ -1,62 +1,114 @@
-# Hartwell Midyear report
+# Hartwell Midyear Report
 
-Generate a midyear asset allocation and exposure report of the family wealth for the second generation.
+Generate a midyear asset allocation and exposure report for the Hartwell family's second generation.
 
-## Description
+## Overview
 
-This tool is a PoC demonstrating a simplification of the flow related to building midyear reports for the second geneation and others that need a simplified, general overview of the wealth of the familiy without all the details.
+This tool automates the production of a simplified, presentation-ready wealth overview from source data that would otherwise require manual extraction, copy-pasting, and reformatting. It ingests a dense internal midyear report, annual wealth history from Google Sheets, and a current asset register, then generates a polished HTML deck tailored for second-generation family members who need a clear, high-level picture without the operational detail.
 
-It operates on the following basis, it starts with the full midyear eport written for the key stakeholders. It extracts key information from the report, combines with external datasoures and then generates an easy to understand presentation for the second generation. This removes a lot of the busy work, eliminates errors coming from copy pasting and allows humans to focus on what matters. The human insights and analysis.
+The pipeline eliminates transcription errors, surfaces the key points from each source, and leaves humans free to focus on analysis and judgment rather than data wrangling.
 
 ## Technology
 
-Python built as specified in docs/shared_context/06_python.md.
-Utilize Claude for LLM.
+- **Python 3.13** — managed with [uv](https://docs.astral.sh/uv/)
+- **Anthropic Claude** — LLM inference and validation (default: `claude-haiku-4-5-20251001`)
+- **Pydantic** — data modelling and validation
+- **Click** — CLI
+- **Rich / Loguru** — output formatting and logging
 
-Module structure within src/midyear should be the following
+### Module structure
 
-pdf -> Does everything related to generating PDFs. Contains no buisness logic. Just utilities for working with PDFs.
-integrations -> Does integrations with outside data sources, such as notion, google docs or dropbox. Mocked in this project.
-cli -> Handles commandline interaction with project. Exposes tooling for LLMs.
-common -> Contains common utilities for things like logging, databases and configuration.
-report -> Contains the buisness logic for the project. Gathers data, generates report then validates outcome.
+```
+src/midyear/
+├── cli/           Command-line interface (midyear and dev entry points)
+├── common/        Shared utilities — logging, settings, LLM helpers
+├── integrations/  Mocked external data sources (Notion, Google Docs, asset register)
+└── report/
+    ├── pipeline/  Three parallel data pipelines (wealth_history, assets, notion_report)
+    ├── deck_builder.py   Assembles pipeline outputs into a DeckData model
+    └── generator.py      Renders DeckData to HTML
+```
+
+Each pipeline follows the same four stages:
+
+| Stage | Description |
+|-------|-------------|
+| **Fetch** | Pull raw data from mocked integrations |
+| **Clean** | Deterministic normalisation — remove excess columns, extract sections |
+| **Infer** | LLM extraction or summarisation where needed |
+| **Validate** | LLM sanity-check before data reaches humans |
 
 ## Setup
 
-This setup outlines how to setup project locally, configure and run.
+**Prerequisites:** [uv](https://docs.astral.sh/uv/) must be installed.
 
-TBD: Will be added as project advances
+```sh
+git clone <repo>
+cd midyear
+uv sync
+```
 
-### CLI
+Copy the example environment file and add your API key:
 
-The system exposes multiple CLIs both for development and usage.
+```sh
+cp .env.example .env
+# Edit .env and set ANTHROPIC_API_KEY
+```
 
-#### `midyear` — main CLI
+To run without an API key (all LLM calls mocked):
+
+```sh
+uv run midyear generate --mock
+```
+
+## Configuration
+
+Settings are loaded from environment variables or a `.env` file in the project root.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ANTHROPIC_API_KEY` | *(none)* | Anthropic API key — required for live LLM calls |
+| `LLM_MODEL` | `claude-haiku-4-5-20251001` | Claude model used for inference and validation |
+| `MOCK_LLM` | `true` | When `true`, LLM calls return stub responses (no API key needed) |
+| `USE_LOCAL_LLM` | `false` | Route LLM calls through a local `claude -p` subprocess instead of the API |
+| `LOG_LEVEL` | `INFO` | Logging verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
+
+**LLM response cache:** Responses are cached in `.llm_cache/` keyed on a SHA-256 hash of the prompt. Repeated runs with identical prompts hit the cache without an API call.
+
+## Usage
+
+### `midyear` — main CLI
 
 ```
 midyear generate [OPTIONS]
 ```
 
-Generate the HTML deck from `deck-data.json`.
+Run all three data pipelines and generate the HTML deck.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--data PATH` | `design/deck-data.json` | Path to deck-data.json |
+| `--data PATH` | `design/deck-data.json` | Base deck-data.json (layout and static content) |
 | `--output PATH` | `output/report.html` | Path for the generated HTML file |
+| `--mock` | *(off)* | Skip all pipelines and render `mock_data/deck-data.json` as-is |
 
-Example:
 ```sh
+# Live run (requires ANTHROPIC_API_KEY or MOCK_LLM=true)
 uv run midyear generate
+
+# Render mock data directly — no pipelines, no API key needed
+uv run midyear generate --mock
+
+# Custom paths
 uv run midyear generate --data custom/data.json --output output/my-report.html
 ```
 
-#### `dev` — developer utilities
+### `dev` — developer utilities
 
 ```
 dev random [OPTIONS]
 ```
 
-Generate a report with all numeric values randomized ±10% (useful for demos and screenshots).
+Generate a report with all numeric values randomised ±10%. Useful for demos and screenshots where real figures should not be shown.
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -64,80 +116,16 @@ Generate a report with all numeric values randomized ±10% (useful for demos and
 | `--output PATH` | `output/report-random.html` | Path for the generated HTML file |
 | `--seed INT` | *(none)* | Random seed for reproducibility |
 
-Example:
 ```sh
 uv run dev random
 uv run dev random --seed 42
 ```
 
-### Frontend
-
-To keep the PoC light. Frontend will be kept out of scope for this version.
-
 ## Design
 
-Inside design, you will find documents related to the generated presentation including
+The `design/` directory contains the reference materials used to build the HTML template:
 
- - Font
- - Mocked Version
- - Generation Guide
- - Design Specs
-
-
-## Implementation
-
-The implemenation work is designed to go in the following stages.
-
-### Step 1
-
-Build scaffolding of project to meet general standards for python projects.
-
-### Step 2
-
-Generate a report with the mocked values as given. Validate a html report is generated which is identical to the one generated from Design stage.
-
-#### Step 3
-
-Build out mocked datasources. This would be the following
-
- - A Google Docs document of headline numbers for each of the past 5 years. This should contain 1 column for the totals, but should also have columns for legacy, real estate, cash & equivalents, public equities, private equities & ventures, fixed income & credit. In addition include columns with information which is not relevant to this report, but would be likely to be included in real data. Such as name of accountant, changes on previous years etc. Should also include a intended split of holdings by type (legacy, real estate etc.) which is set at the beginning of the year as well as columns for their actual representation at the end. Include a 2026 year, with the inteded split set at the start of the year. Obviously end of year numbers nor actual split wont be for that year.
-
- - A midyear report intended for first generation. This should be dense and packed with details. For this report it should be considered and extract from Notion. This should include a section of "Things we are watching", "Updates since last review" and "What needs a decision this year". Use the examples from the design report, but instead of having them included in bullet form include it as prose. Include other items that are not currently seen in the report, but make it implicit from the text that they are less important. We want the report generated by this system to show that it can extract the key items and summarize them, this means there must be extra items it can choose to discard.
-
- - A breakdown of all current assets. Should include it's type (legacy, real estate etc.) and total value. Include extra information here which is not needed by the report, but would exist in real datasets.
-
-### Step 4
-
-Now for the next step, we're going to look at the pipeline for getting data in. It will work in 4 stages
-
-1. Fetch. Get data in from external source using mocked integrations.
-2. Clean. Determistic code. Clean the given data. Remove excess data. Reorder into consistent format and similar. This will ensure consistent behaviour across inconsistent data from diffrent family offices.
-3. LLM Inferece. This may be needed to summarize, extract or similarly make an interpretation based on the data.
-4. Validation. Before humans look at the data, it should be validated to be within reasonable parameters.
-
-Do each step within the report module.
-
-Start with the data for the previous annual years which is in the google sheets. 
-
-Fetch is the mocked methods, clean should remove excess columns, LLM inference is not needed. For validation run a LLM query to answer a simple yes/no against a system prompt telling it that it is a sanity checking system that needs to figure out if roughly the numbers are correct. Then inject a text with the bio of the hartwell family. This should also be from a mocked notion document. Should return the following
-
-Family: Hartwell
-Wealth 2025: 180 Billion
-Origin: United Stated
-Start of fortune: Sale of Software company
-Intent: Slow and steady growth
-Target above inflation: 5%
-
-That is simple meta informaiton about the family that the LLM can use to infer if the given numbers are roughl in line.
-
-Next create a similar pipeline for the current assets. This is needed for pages 5,6 and 7 at least. For cleanliness, this should be kept as a seperate pipeline from the previous one. Ensure they are seperate properly in the code, but it is clear that these are similar, paralel strucutres that go through the same 4 steps. More similar pipelines will be added in the future
-
-Finally, do the same for extracting Things we are watching", "Updates since last review" and "What needs a decision this year" from the full midyear report. The fetch step should get the data from the mocked data source, the extract should using deterministic code extract the 3 sections by looking at the headers. Throw an erorr if the document is configured diffrent than expected. For the LLM inference section. Create a prompt to extract the top points. Add comments about formatting and length, so that the extracted points are short, poignant and fit with what is in the current mock. For the validation step here add a system prompt to make it validate that the text are short, are in a tone of voice consistent with a presentation, does not contain any "thinking out loud" by the LLM or similar artifacts and generally looks to be matching what we are looking for.
-
-### Step 5 
-
-Build out as a proper agent with CLI tooling support.
-
-### Step 6
-
-Polish. Ensure documentation outlines how to setup and run project. 
+- `DESIGN_SPEC.md` — typography, colour palette, layout rules
+- `GENERATION_GUIDE.md` — how deck-data.json maps to the HTML output
+- `deck-data.json` — canonical example data
+- `Hartwell Mid-Year Review (standalone).html` — the target output the generator replicates
