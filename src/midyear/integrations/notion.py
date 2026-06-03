@@ -28,7 +28,7 @@ class NotionReport(BaseModel):
     sections: dict[str, str]
 
 
-def _parse_sections(markdown: str) -> dict[str, str]:
+def _get_notion_sections(markdown: str) -> dict[str, str]:
     """Split markdown text into sections keyed by H2 heading.
 
     Args:
@@ -109,7 +109,7 @@ def fetch_notion_report() -> NotionReport:
     raw_content = _MOCK_PATH.read_text(encoding="utf-8")
     title = _extract_title(raw_content)
     last_updated = _extract_last_updated(raw_content)
-    sections = _parse_sections(raw_content)
+    sections = _get_notion_sections(raw_content)
 
     return NotionReport(
         title=title,
