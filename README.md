@@ -27,6 +27,10 @@ This setup outlines how to setup project locally, configure and run.
 
 TBD: Will be added as project advances
 
+### CLI
+
+The system exposes multiple CLIs both for development and usage.
+
 ### Frontend
 
 To keep the PoC light. Frontend will be kept out of scope for this version.
@@ -65,7 +69,31 @@ Build out mocked datasources. This would be the following
 
 ### Step 4
 
-Build out LLM pipeline to extract the above data utilizing various models and guardrails to ensure it works correctly.
+Now for the next step, we're going to look at the pipeline for getting data in. It will work in 4 stages
+
+1. Fetch. Get data in from external source using mocked integrations.
+2. Clean. Determistic code. Clean the given data. Remove excess data. Reorder into consistent format and similar. This will ensure consistent behaviour across inconsistent data from diffrent family offices.
+3. LLM Inferece. This may be needed to summarize, extract or similarly make an interpretation based on the data.
+4. Validation. Before humans look at the data, it should be validated to be within reasonable parameters.
+
+Do each step within the report module.
+
+Start with the data for the previous annual years which is in the google sheets. 
+
+Fetch is the mocked methods, clean should remove excess columns, LLM inference is not needed. For validation run a LLM query to answer a simple yes/no against a system prompt telling it that it is a sanity checking system that needs to figure out if roughly the numbers are correct. Then inject a text with the bio of the hartwell family. This should also be from a mocked notion document. Should return the following
+
+Family: Hartwell
+Wealth 2025: 180 Billion
+Origin: United Stated
+Start of fortune: Sale of Software company
+Intent: Slow and steady growth
+Target above inflation: 5%
+
+That is simple meta informaiton about the family that the LLM can use to infer if the given numbers are roughl in line.
+
+Next create a similar pipeline for the current assets. This is needed for pages 5,6 and 7 at least. For cleanliness, this should be kept as a seperate pipeline from the previous one. Ensure they are seperate properly in the code, but it is clear that these are similar, paralel strucutres that go through the same 4 steps. More similar pipelines will be added in the future
+
+Finally, do the same for extracting Things we are watching", "Updates since last review" and "What needs a decision this year" from the full midyear report. The fetch step should get the data from the mocked data source, the extract should using deterministic code extract the 3 sections by looking at the headers. Throw an erorr if the document is configured diffrent than expected. For the LLM inference section. Create a prompt to extract the top points. Add comments about formatting and length, so that the extracted points are short, poignant and fit with what is in the current mock. For the validation step here add a system prompt to make it validate that the text are short, are in a tone of voice consistent with a presentation, does not contain any "thinking out loud" by the LLM or similar artifacts and generally looks to be matching what we are looking for.
 
 ### Step 5 
 
