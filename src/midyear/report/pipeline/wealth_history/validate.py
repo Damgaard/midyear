@@ -43,10 +43,7 @@ class ValidationResult(BaseModel):
 
 
 def _build_wealth_summary(rows: list[CleanWealthRow]) -> str:
-    lines = []
-    for row in rows:
-        if row.total_wealth_m is not None:
-            lines.append(f"  {row.year}: ${row.total_wealth_m:.1f}M total wealth")
+    lines = [f"  {row.year}: ${row.total_wealth_m:.1f}M total wealth" for row in rows if row.total_wealth_m is not None]
     return "\n".join(lines)
 
 

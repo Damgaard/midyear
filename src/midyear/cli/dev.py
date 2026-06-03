@@ -41,7 +41,7 @@ def _jitter_str(text: str) -> str:
     return _FINANCIAL_RE.sub(_replace, text)
 
 
-def _randomize(obj: Any, key: str | None = None) -> Any:
+def _randomize(obj: Any, key: str | None = None) -> Any:  # noqa: ANN401
     """Recursively walk obj and apply ±10% jitter to every numeric value."""
     if key in _SKIP_KEYS:
         return obj
@@ -94,7 +94,7 @@ def random_cmd(data_path: str, output_path: str, seed: int | None) -> None:
         _random.seed(seed)
 
     raw: dict[str, Any] = json.loads(Path(data_path).read_text(encoding="utf-8"))
-    jittered: dict[str, Any] = _randomize(raw)  # type: ignore[assignment]
+    jittered: dict[str, Any] = _randomize(raw)
     _fix_growth_axis(jittered)
 
     dst = Path(output_path)

@@ -1,0 +1,129 @@
+{
+  "$comment": "Hartwell Family Office — Mid-Year Review. This is the single source of truth that drives every slide. Change values here and have Claude regenerate the deck per GENERATION_GUIDE.md. All figures are illustrative/mock.",
+
+  "office": {
+    "name": "Hartwell Family Office",
+    "shortName": "Office of the Family",
+    "contact": "review@hartwellfamily.example",
+    "confidentiality": "Private & Confidential"
+  },
+
+  "report": {
+    "kicker": "Mid-Year Review · June 2026",
+    "titleLine1": "Hartwell",
+    "titleLine2": "Family Office",
+    "subtitle": "A clear summary of where the family stands — prepared for the family.",
+    "slideCount": 12
+  },
+
+  "glance": [
+    { "label": "Total Wealth",   "value": "$184.2M",       "note": "+4.1% so far this year",      "size": "lg" },
+    { "label": "Trajectory",     "value": "On track",      "note": "Slightly ahead of plan",       "size": "lg" },
+    { "label": "Readily Liquid", "value": "46%",           "note": "Available within days",        "size": "lg" },
+    { "label": "Top Watch Item", "value": "Concentration", "note": "Legacy stake \u2248 19% of wealth", "size": "sm" }
+  ],
+
+  "totalWealth": {
+    "value": "$184.2M",
+    "narrative": "Up <b>4.1%</b> so far this year and roughly <b>7.5%</b> a year over the past five — comfortably ahead of inflation, after spending and tax.",
+    "ytdPct": "+4.1%",
+    "fiveYearAnnualizedPct": "+7.5%"
+  },
+
+  "growth": {
+    "title": "Steady growth across five years",
+    "yAxis": { "min": 110, "max": 195, "$comment": "Used to map values to chart height; keep a little headroom above the max value and below the min." },
+    "series": [
+      { "label": "2021",   "value": 128, "valueLabel": "$128M" },
+      { "label": "2022",   "value": 119, "valueLabel": "$119M" },
+      { "label": "2023",   "value": 141, "valueLabel": "$141M" },
+      { "label": "2024",   "value": 159, "valueLabel": "$159M" },
+      { "label": "2025",   "value": 171, "valueLabel": "$171M" },
+      { "label": "H1 \u201926", "value": 184, "valueLabel": "$184M", "highlight": true }
+    ],
+    "caption": "The 2022 dip reflected a broad market decline; the portfolio has more than recovered since."
+  },
+
+  "allocation": {
+    "title": "A diversified, multi-asset portfolio",
+    "centerNumber": "7",
+    "centerLabel": "Asset Classes",
+    "$comment": "color order forms a navy ramp ending in two warm golds; keep this order for visual logic.",
+    "classes": [
+      { "name": "Public Equities",          "pct": 34, "color": "#2c3e63" },
+      { "name": "Private Equity & Venture",  "pct": 18, "color": "#47598a" },
+      { "name": "Real Estate",               "pct": 16, "color": "#6c7fa6" },
+      { "name": "Fixed Income & Credit",     "pct": 14, "color": "#9aa8c4" },
+      { "name": "Cash & Equivalents",        "pct": 8,  "color": "#c4ccda" },
+      { "name": "Hedge / Absolute Return",   "pct": 6,  "color": "#b08d57" },
+      { "name": "Other",                     "pct": 4,  "color": "#d8c39a" }
+    ]
+  },
+
+  "allocationVsTarget": {
+    "title": "Close to plan, with room to rebalance",
+    "barScaleMax": 40,
+    "$comment": "barScaleMax is the % that equals a full-width track. delta = current - target (shown as +/\u2212).",
+    "rows": [
+      { "name": "Public Equities",         "current": 34, "target": 32 },
+      { "name": "Private Equity & Venture", "current": 18, "target": 20 },
+      { "name": "Real Estate",             "current": 16, "target": 15 },
+      { "name": "Fixed Income & Credit",   "current": 14, "target": 18 },
+      { "name": "Cash & Equivalents",      "current": 8,  "target": 5 },
+      { "name": "Hedge / Absolute Return", "current": 6,  "target": 7 },
+      { "name": "Other",                   "current": 4,  "target": 3 }
+    ]
+  },
+
+  "liquidity": {
+    "title": "Nearly half is available within days",
+    "tiers": [
+      { "label": "Liquid",      "pct": 46, "color": "#2c3e63", "horizon": "Within days",          "description": "Cash and public-market holdings that can be drawn on quickly for spending or opportunities." },
+      { "label": "Semi-liquid", "pct": 14, "color": "#6c7fa6", "horizon": "Quarterly · annually", "description": "Hedge and credit positions accessible through periodic redemption windows." },
+      { "label": "Illiquid",    "pct": 40, "color": "#b08d57", "horizon": "Multi-year horizon",   "description": "Private equity, real estate and direct holdings held for long-term growth." }
+    ]
+  },
+
+  "performance": {
+    "title": "Tracking slightly ahead of plan",
+    "planned": { "label": "Planned pace, year to date", "value": "+3.5%", "note": "The pace we expected to grow by mid-year." },
+    "actual":  { "label": "Actual, year to date",        "value": "+4.1%", "note": "Net of fees, spending and tax." },
+    "objective": "Our long-term objective is to <b>grow about 5% a year above inflation</b>, after the family's spending — roughly 1.8% of assets this year — and tax. We remain on that path."
+  },
+
+  "risks": {
+    "title": "Four things we are watching",
+    "$comment": "severity 1\u20133 fills the dot indicator; level is the text label.",
+    "items": [
+      { "rank": "01", "name": "Concentration",            "description": "The legacy operating-company stake is still about 19% of total wealth.", "level": "Elevated", "severity": 3 },
+      { "rank": "02", "name": "Liquidity timing",         "description": "About $9M of private-market capital calls fall due across 2026\u201327.", "level": "Moderate", "severity": 2 },
+      { "rank": "03", "name": "Market & rate sensitivity", "description": "Public markets and real estate carry the usual risk of a drawdown.",      "level": "Moderate", "severity": 2 },
+      { "rank": "04", "name": "Generational readiness",   "description": "Governance and onboarding of the next generation is underway.",            "level": "Building", "severity": 1 }
+    ]
+  },
+
+  "updates": {
+    "title": "Three updates since the last review",
+    "items": [
+      { "n": "01", "heading": "Concentration reduced",      "detail": "A partial sale of the legacy stake brought it down from 23% to 19% of total wealth." },
+      { "n": "02", "heading": "New private-credit sleeve",   "detail": "A diversified, five-year commitment was added to strengthen steady income." },
+      { "n": "03", "heading": "Estate documents refreshed",  "detail": "Trustees were confirmed and key documents were updated this spring." }
+    ]
+  },
+
+  "decisions": {
+    "title": "What needs a decision this year",
+    "items": [
+      { "when": "Q3 2026",  "what": "Reinvest maturing bonds",                       "sub": "Roughly $6M of fixed income matures and needs a new home." },
+      { "when": "Q4 2026",  "what": "Approve the next private-markets commitment",    "sub": "A ~$4M allocation to continue building long-term growth." },
+      { "when": "2026\u201327", "what": "Begin the next-generation program",          "sub": "A structured introduction to the family's wealth and how it is stewarded." }
+    ]
+  },
+
+  "closing": {
+    "kicker": "Stewardship",
+    "headlineLine1": "Here to steward what the",
+    "headlineLine2": "family has built.",
+    "line": "This review is meant to give a clear, honest picture — not every detail. Questions about anything here are always welcome."
+  }
+}

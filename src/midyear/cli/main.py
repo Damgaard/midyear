@@ -1,10 +1,14 @@
+import json
 from pathlib import Path
 
 import click
 
 from midyear.common.logging import configure_logging
 from midyear.common.settings import Settings
-from midyear.report.generator import generate_report
+from midyear.report.deck_builder import build_deck_data
+from midyear.report.generator import generate_report, generate_report_from_dict
+from midyear.report.models import DeckData
+from midyear.report.pipeline import run_assets_pipeline, run_notion_report_pipeline, run_wealth_history_pipeline
 
 
 @click.group()
@@ -26,10 +30,26 @@ def cli(ctx: click.Context) -> None:
     show_default=True,
     help="Path for the generated HTML file.",
 )
-def generate(data_path: str, output_path: str) -> None:
-    """Generate the HTML deck from deck-data.json."""
-    src = Path(data_path)
+@click.option("--mock", "use_mock", is_flag=True, default=False, help="Skip pipelines and use deck-data.json as-is.")
+@click.pass_context
+def generate(ctx: click.Context, data_path: str, output_path: str, use_mock: bool) -> None:
+    """Generate the HTML deck, pulling live data from all pipelines."""
     dst = Path(output_path)
     dst.parent.mkdir(parents=True, exist_ok=True)
-    generate_report(src, dst)
+
+    if use_mock:
+        generate_report(Path(data_path), dst)
+        click.echo(f"Report written to {dst} (mock data)")
+        return
+
+    settings: Settings = ctx.obj["settings"]
+    base = DeckData.model_validate(json.loads(Path(data_path).read_text(encoding="utf-8")))
+
+    click.echo("Running pipelines…")
+    wealth = run_wealth_history_pipeline(settings)
+    assets = run_assets_pipeline(settings)
+    notion = run_notion_report_pipeline(settings)
+
+    deck = build_deck_data(base, wealth, assets, notion)
+    generate_report_from_dict(deck.model_dump(), dst)
     click.echo(f"Report written to {dst}")

@@ -31,6 +31,45 @@ TBD: Will be added as project advances
 
 The system exposes multiple CLIs both for development and usage.
 
+#### `midyear` — main CLI
+
+```
+midyear generate [OPTIONS]
+```
+
+Generate the HTML deck from `deck-data.json`.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--data PATH` | `design/deck-data.json` | Path to deck-data.json |
+| `--output PATH` | `output/report.html` | Path for the generated HTML file |
+
+Example:
+```sh
+uv run midyear generate
+uv run midyear generate --data custom/data.json --output output/my-report.html
+```
+
+#### `dev` — developer utilities
+
+```
+dev random [OPTIONS]
+```
+
+Generate a report with all numeric values randomized ±10% (useful for demos and screenshots).
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--data PATH` | `design/deck-data.json` | Path to deck-data.json |
+| `--output PATH` | `output/report-random.html` | Path for the generated HTML file |
+| `--seed INT` | *(none)* | Random seed for reproducibility |
+
+Example:
+```sh
+uv run dev random
+uv run dev random --seed 42
+```
+
 ### Frontend
 
 To keep the PoC light. Frontend will be kept out of scope for this version.
