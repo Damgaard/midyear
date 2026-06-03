@@ -93,7 +93,7 @@ Are these wealth figures roughly consistent with this family's profile?\
         if settings.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
         logger.debug("Running validation LLM call ({} rows)", len(rows))
-        raw = run_api_llm(_SYSTEM, user_content, 150, settings.anthropic_api_key.get_secret_value())
+        raw = run_api_llm(_SYSTEM, user_content, 150, settings.anthropic_api_key.get_secret_value(), settings.llm_model)
 
     # Strip markdown code fences if the model wraps its output
     if raw.startswith("```"):

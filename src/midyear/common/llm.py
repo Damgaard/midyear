@@ -13,8 +13,6 @@ from anthropic import Anthropic
 from anthropic.types import TextBlock
 from loguru import logger
 
-MODEL = "claude-haiku-4-5-20251001"
-
 _CACHE_DIR = Path(".llm_cache")
 
 
@@ -52,7 +50,7 @@ def run_local_llm(system: str, user_content: str) -> str:
     return raw
 
 
-def run_api_llm(system: str, user_content: str, max_tokens: int, api_key: str) -> str:
+def run_api_llm(system: str, user_content: str, max_tokens: int, api_key: str, model: str) -> str:
     """Run inference via the Anthropic API, returning raw text. Results are cached."""
     cached = _cache_get(system, user_content)
     if cached is not None:
@@ -60,7 +58,7 @@ def run_api_llm(system: str, user_content: str, max_tokens: int, api_key: str) -
         return cached
     client = Anthropic(api_key=api_key)
     response = client.messages.create(
-        model=MODEL,
+        model=model,
         max_tokens=max_tokens,
         system=system,
         messages=[{"role": "user", "content": user_content}],

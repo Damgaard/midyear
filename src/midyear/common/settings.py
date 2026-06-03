@@ -11,3 +11,4 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     mock_llm: bool = True
     use_local_llm: bool = False
+    llm_model: str = "claude-haiku-4-5-20251001"

@@ -236,7 +236,13 @@ def run_infer(sections: ExtractedSections, settings: Settings) -> InferredPoints
         if settings.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY must be set to run inference")
         logger.debug("Running notion inference LLM call")
-        raw = run_api_llm(_SYSTEM, user_content, 1024, settings.anthropic_api_key.get_secret_value())
+        raw = run_api_llm(
+            _SYSTEM,
+            user_content,
+            1024,
+            settings.anthropic_api_key.get_secret_value(),
+            settings.llm_model,
+        )
 
     if raw.startswith("```"):
         raw = "\n".join(line for line in raw.splitlines() if not line.startswith("```")).strip()

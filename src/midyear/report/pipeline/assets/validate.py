@@ -102,7 +102,7 @@ Are these asset figures roughly consistent with this family's profile?\
         if settings.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
         logger.debug("Running assets validation LLM call ({} assets)", len(assets))
-        raw = run_api_llm(_SYSTEM, user_content, 150, settings.anthropic_api_key.get_secret_value())
+        raw = run_api_llm(_SYSTEM, user_content, 150, settings.anthropic_api_key.get_secret_value(), settings.llm_model)
 
     if raw.startswith("```"):
         raw = "\n".join(line for line in raw.splitlines() if not line.startswith("```")).strip()
