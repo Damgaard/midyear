@@ -121,6 +121,23 @@ uv run dev random
 uv run dev random --seed 42
 ```
 
+## CI
+
+Two GitHub Actions workflows run automatically on this repository.
+
+### Tests (`test.yml`)
+
+Runs on every push and pull request targeting `main`. Installs dependencies with uv, then runs ruff (linting), mypy (type checking), and pytest in sequence. A PR cannot be considered ready to merge if this workflow fails.
+
+### Security Checks (`security-check.yml`)
+
+Runs on every push to any branch, on a weekly schedule (Mondays 09:00 UTC), and can be triggered manually. Runs two tools against the codebase:
+
+- **pip-audit** — scans dependencies for known CVEs
+- **bandit** — static analysis for common Python security issues (medium and high severity)
+
+The weekly schedule ensures newly disclosed vulnerabilities are caught even when the codebase is not actively changing.
+
 ## Design
 
 The `design/` directory contains the reference materials used to build the HTML template:
