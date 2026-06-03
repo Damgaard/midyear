@@ -8,16 +8,12 @@ matches the register of the existing presentation copy.
 
 import json
 
-from anthropic import Anthropic
-from anthropic.types import TextBlock
 from loguru import logger
 from pydantic import BaseModel
 
-from midyear.common.llm import run_local_llm
+from midyear.common.llm import run_api_llm, run_local_llm
 from midyear.common.settings import Settings
 from midyear.report.pipeline.notion_report.clean import ExtractedSections
-
-_MODEL = "claude-haiku-4-5-20251001"
 
 # ---------------------------------------------------------------------------
 # Output schema
@@ -239,21 +235,8 @@ def run_infer(sections: ExtractedSections, settings: Settings) -> InferredPoints
     else:
         if settings.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY must be set to run inference")
-
-        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
         logger.debug("Running notion inference LLM call")
-        response = client.messages.create(
-            model=_MODEL,
-            max_tokens=1024,
-            system=_SYSTEM,
-            messages=[{"role": "user", "content": user_content}],
-        )
-
-        block = response.content[0]
-        if not isinstance(block, TextBlock):
-            raise ValueError(f"Unexpected content block type: {type(block)}")
-
-        raw = block.text.strip()
+        raw = run_api_llm(_SYSTEM, user_content, 1024, settings.anthropic_api_key.get_secret_value())
 
     if raw.startswith("```"):
         raw = "\n".join(line for line in raw.splitlines() if not line.startswith("```")).strip()

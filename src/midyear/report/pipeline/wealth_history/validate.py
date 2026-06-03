@@ -7,17 +7,13 @@ the caller can decide whether to surface a warning or halt the pipeline.
 
 import json
 
-from anthropic import Anthropic
-from anthropic.types import TextBlock
 from loguru import logger
 from pydantic import BaseModel
 
-from midyear.common.llm import run_local_llm
+from midyear.common.llm import run_api_llm, run_local_llm
 from midyear.common.settings import Settings
 from midyear.integrations.family_bio import FamilyBio
 from midyear.report.pipeline.wealth_history.clean import CleanWealthRow
-
-_MODEL = "claude-haiku-4-5-20251001"
 
 _SYSTEM = """\
 You are a financial data sanity-checking system for a family office.
@@ -96,21 +92,8 @@ Are these wealth figures roughly consistent with this family's profile?\
     else:
         if settings.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
-
-        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
         logger.debug("Running validation LLM call ({} rows)", len(rows))
-        response = client.messages.create(
-            model=_MODEL,
-            max_tokens=150,
-            system=_SYSTEM,
-            messages=[{"role": "user", "content": user_content}],
-        )
-
-        block = response.content[0]
-        if not isinstance(block, TextBlock):
-            raise ValueError(f"Unexpected content block type: {type(block)}")
-
-        raw = block.text.strip()
+        raw = run_api_llm(_SYSTEM, user_content, 150, settings.anthropic_api_key.get_secret_value())
 
     # Strip markdown code fences if the model wraps its output
     if raw.startswith("```"):

@@ -6,16 +6,12 @@ and contains no LLM thinking artefacts before the copy reaches humans.
 
 import json
 
-from anthropic import Anthropic
-from anthropic.types import TextBlock
 from loguru import logger
 from pydantic import BaseModel
 
-from midyear.common.llm import run_local_llm
+from midyear.common.llm import run_api_llm, run_local_llm
 from midyear.common.settings import Settings
 from midyear.report.pipeline.notion_report.infer import InferredPoints
-
-_MODEL = "claude-haiku-4-5-20251001"
 
 _SYSTEM = """\
 You are a quality-control system for a family-office slide deck.
@@ -92,21 +88,8 @@ def run_validate(points: InferredPoints, settings: Settings) -> ValidationResult
     else:
         if settings.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
-
-        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
         logger.debug("Running notion validation LLM call")
-        response = client.messages.create(
-            model=_MODEL,
-            max_tokens=150,
-            system=_SYSTEM,
-            messages=[{"role": "user", "content": user_content}],
-        )
-
-        block = response.content[0]
-        if not isinstance(block, TextBlock):
-            raise ValueError(f"Unexpected content block type: {type(block)}")
-
-        raw = block.text.strip()
+        raw = run_api_llm(_SYSTEM, user_content, 150, settings.anthropic_api_key.get_secret_value())
 
     if raw.startswith("```"):
         raw = "\n".join(line for line in raw.splitlines() if not line.startswith("```")).strip()

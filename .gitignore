@@ -21,6 +21,9 @@ test_prompt.txt
 # Generated output
 output/
 
+# LLM response cache
+.llm_cache/
+
 # Logs
 logs/
 
