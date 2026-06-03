@@ -10,3 +10,4 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     log_level: str = "INFO"
     mock_llm: bool = True
+    use_local_llm: bool = False

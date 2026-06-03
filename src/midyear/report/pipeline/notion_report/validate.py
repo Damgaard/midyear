@@ -11,6 +11,7 @@ from anthropic.types import TextBlock
 from loguru import logger
 from pydantic import BaseModel
 
+from midyear.common.llm import run_local_llm
 from midyear.common.settings import Settings
 from midyear.report.pipeline.notion_report.infer import InferredPoints
 
@@ -83,26 +84,30 @@ def run_validate(points: InferredPoints, settings: Settings) -> ValidationResult
         logger.debug("MOCK_LLM enabled — skipping notion validation API call")
         return _MOCK_RESULT
 
-    if settings.anthropic_api_key is None:
-        raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
-
-    client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
-
     user_content = points.model_dump_json(indent=2)
 
-    logger.debug("Running notion validation LLM call")
-    response = client.messages.create(
-        model=_MODEL,
-        max_tokens=150,
-        system=_SYSTEM,
-        messages=[{"role": "user", "content": user_content}],
-    )
+    if settings.use_local_llm:
+        logger.debug("USE_LOCAL_LLM enabled — running notion validation via `claude -p`")
+        raw = run_local_llm(_SYSTEM, user_content)
+    else:
+        if settings.anthropic_api_key is None:
+            raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
 
-    block = response.content[0]
-    if not isinstance(block, TextBlock):
-        raise ValueError(f"Unexpected content block type: {type(block)}")
+        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+        logger.debug("Running notion validation LLM call")
+        response = client.messages.create(
+            model=_MODEL,
+            max_tokens=150,
+            system=_SYSTEM,
+            messages=[{"role": "user", "content": user_content}],
+        )
 
-    raw = block.text.strip()
+        block = response.content[0]
+        if not isinstance(block, TextBlock):
+            raise ValueError(f"Unexpected content block type: {type(block)}")
+
+        raw = block.text.strip()
+
     if raw.startswith("```"):
         raw = "\n".join(line for line in raw.splitlines() if not line.startswith("```")).strip()
 

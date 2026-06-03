@@ -12,6 +12,7 @@ from anthropic.types import TextBlock
 from loguru import logger
 from pydantic import BaseModel
 
+from midyear.common.llm import run_local_llm
 from midyear.common.settings import Settings
 from midyear.integrations.family_bio import FamilyBio
 from midyear.report.pipeline.wealth_history.clean import CleanWealthRow
@@ -74,11 +75,6 @@ def run_validate(rows: list[CleanWealthRow], bio: FamilyBio, settings: Settings)
         logger.debug("MOCK_LLM enabled — skipping validation API call")
         return _MOCK_RESULT
 
-    if settings.anthropic_api_key is None:
-        raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
-
-    client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
-
     user_content = f"""\
 Family profile:
 - Family: {bio.family}
@@ -94,19 +90,28 @@ Historical annual wealth figures (USD millions):
 Are these wealth figures roughly consistent with this family's profile?\
 """
 
-    logger.debug("Running validation LLM call ({} rows)", len(rows))
-    response = client.messages.create(
-        model=_MODEL,
-        max_tokens=150,
-        system=_SYSTEM,
-        messages=[{"role": "user", "content": user_content}],
-    )
+    if settings.use_local_llm:
+        logger.debug("USE_LOCAL_LLM enabled — running validation via `claude -p`")
+        raw = run_local_llm(_SYSTEM, user_content)
+    else:
+        if settings.anthropic_api_key is None:
+            raise ValueError("ANTHROPIC_API_KEY must be set to run validation")
 
-    block = response.content[0]
-    if not isinstance(block, TextBlock):
-        raise ValueError(f"Unexpected content block type: {type(block)}")
+        client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+        logger.debug("Running validation LLM call ({} rows)", len(rows))
+        response = client.messages.create(
+            model=_MODEL,
+            max_tokens=150,
+            system=_SYSTEM,
+            messages=[{"role": "user", "content": user_content}],
+        )
 
-    raw = block.text.strip()
+        block = response.content[0]
+        if not isinstance(block, TextBlock):
+            raise ValueError(f"Unexpected content block type: {type(block)}")
+
+        raw = block.text.strip()
+
     # Strip markdown code fences if the model wraps its output
     if raw.startswith("```"):
         raw = "\n".join(line for line in raw.splitlines() if not line.startswith("```")).strip()
